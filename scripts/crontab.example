@@ -1,0 +1,12 @@
+# SteelTech cron schedule — automation deliverable.
+# Install (as the stack owner, e.g. root):  sudo crontab scripts/crontab.example
+# Inspect:  sudo crontab -l        Times are the instance timezone (AL2023 = UTC).
+
+# Nightly MySQL backup -> S3 at 02:15
+15 2 * * * /opt/steeltech/scripts/backup.sh >> /var/log/steeltech-backup.log 2>&1
+
+# App health check + auto-heal every 5 minutes
+*/5 * * * * /opt/steeltech/scripts/health_check.sh
+
+# Weekly Docker prune (Sun 03:30) to reclaim disk on the 8 GiB root volume
+30 3 * * 0 /usr/bin/docker system prune -af >> /var/log/steeltech-maint.log 2>&1

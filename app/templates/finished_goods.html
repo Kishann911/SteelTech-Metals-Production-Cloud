@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block content %}
+<h4 class="mb-3">Finished Goods Inventory</h4>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0 align-middle">
+      <thead><tr><th>Product</th><th>Grade</th><th class="text-end">Weight (t)</th>
+        <th>From Heat</th><th>Location</th><th>Region</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for g in goods %}
+        <tr>
+          <td class="text-capitalize">{{ g.product_type }}</td>
+          <td>{{ g.grade }}</td>
+          <td class="text-end">{{ g.weight_tonnes }}</td>
+          <td class="font-monospace small">{{ g.heat_no or '—' }}</td>
+          <td>{{ g.location or '—' }}</td><td>{{ g.region }}</td>
+          <td>{{ status_badge(g.status) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

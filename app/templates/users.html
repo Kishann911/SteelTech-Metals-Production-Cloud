@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">User Management <span class="badge bg-secondary">RBAC</span></h4>
+  <button class="btn steel-btn btn-sm" data-bs-toggle="collapse" data-bs-target="#newUser">
+    + New User
+  </button>
+</div>
+
+<div class="collapse mb-4" id="newUser">
+  <div class="card card-body">
+    <form method="post" action="{{ url_for('user_new') }}" class="row g-2 align-items-end">
+      <div class="col-md-2"><label class="form-label small">Username</label>
+        <input name="username" class="form-control" required></div>
+      <div class="col-md-3"><label class="form-label small">Full Name</label>
+        <input name="full_name" class="form-control" required></div>
+      <div class="col-md-2"><label class="form-label small">Password</label>
+        <input name="password" type="password" class="form-control" required></div>
+      <div class="col-md-2"><label class="form-label small">Role</label>
+        <select name="role" class="form-select">
+          <option>operator</option><option>manager</option><option>admin</option>
+        </select></div>
+      <div class="col-md-2"><label class="form-label small">Region</label>
+        <select name="region_id" class="form-select">
+          <option value="">—</option>
+          {% for r in regions %}<option value="{{ r.id }}">{{ r.code }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-1"><button class="btn steel-btn w-100">Add</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <table class="table table-sm table-hover mb-0 align-middle">
+    <thead><tr><th>ID</th><th>Username</th><th>Full Name</th><th>Role</th>
+      <th>Region</th><th>Active</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.full_name }}</td>
+        <td><span class="badge bg-info text-dark text-capitalize">{{ u.role }}</span></td>
+        <td>{{ u.region or '—' }}</td>
+        <td>{{ '✓' if u.is_active else '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

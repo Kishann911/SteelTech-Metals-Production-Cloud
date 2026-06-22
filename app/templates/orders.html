@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Customer Orders</h4>
+  {% if current_user.role in ['admin','operator','manager'] %}
+  <button class="btn steel-btn btn-sm" data-bs-toggle="collapse" data-bs-target="#newOrder">
+    + New Order
+  </button>
+  {% endif %}
+</div>
+
+{% if current_user.role in ['admin','operator','manager'] %}
+<div class="collapse mb-4" id="newOrder">
+  <div class="card card-body">
+    <form method="post" action="{{ url_for('order_new') }}" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small">Customer</label>
+        <input name="customer" class="form-control" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Product</label>
+        <select name="product_type" class="form-select">
+          <option>coil</option><option>billet</option><option>plate</option><option>rod</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Grade</label>
+        <input name="grade" class="form-control" placeholder="EN8" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Quantity (t)</label>
+        <input name="quantity_tonnes" type="number" step="0.01" class="form-control" required>
+      </div>
+      <div class="col-md-2">
+        <button class="btn steel-btn w-100">Submit</button>
+      </div>
+    </form>
+    <p class="text-muted small mt-2 mb-0">Submitted orders enter the manager approval queue.</p>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0 align-middle">
+      <thead><tr><th>Order No</th><th>Customer</th><th>Product</th><th>Grade</th>
+        <th class="text-end">Qty (t)</th><th>Region</th><th>By</th>
+        <th>Approved By</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for o in orders %}
+        <tr>
+          <td class="font-monospace small">{{ o.order_no }}</td>
+          <td>{{ o.customer }}</td><td class="text-capitalize">{{ o.product_type }}</td>
+          <td>{{ o.grade }}</td><td class="text-end">{{ o.quantity_tonnes }}</td>
+          <td>{{ o.region }}</td><td>{{ o.creator }}</td><td>{{ o.approver or '—' }}</td>
+          <td>{{ status_badge(o.status) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="mb-3">Approval Queue <span class="badge bg-warning text-dark">{{ pending|length }}</span></h4>
+<p class="text-muted">Orders submitted by operators awaiting manager decision.</p>
+
+{% if not pending %}
+  <div class="alert alert-success">✓ No pending approvals.</div>
+{% else %}
+<div class="row g-3">
+  {% for p in pending %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100 border-warning">
+      <div class="card-body">
+        <h6 class="font-monospace">{{ p.order_no }}</h6>
+        <p class="mb-1"><strong>{{ p.customer }}</strong></p>
+        <p class="mb-1 text-capitalize">{{ p.product_type }} · {{ p.grade }} ·
+           {{ p.quantity_tonnes }} t</p>
+        <p class="text-muted small">Requested by {{ p.requested_by }} on
+           {{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        <form method="post" action="{{ url_for('approval_decide', aid=p.approval_id) }}">
+          <input name="comment" class="form-control form-control-sm mb-2" placeholder="Comment (optional)">
+          <div class="d-flex gap-2">
+            <button name="decision" value="approved" class="btn btn-success btn-sm flex-fill">Approve</button>
+            <button name="decision" value="rejected" class="btn btn-outline-danger btn-sm flex-fill">Reject</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

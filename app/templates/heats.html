@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Production Heats</h4>
+  {% if current_user.role in ['admin','operator','manager'] %}
+  <button class="btn steel-btn btn-sm" data-bs-toggle="collapse" data-bs-target="#newHeat">
+    + New Heat
+  </button>
+  {% endif %}
+</div>
+
+{% if current_user.role in ['admin','operator','manager'] %}
+<div class="collapse mb-4" id="newHeat">
+  <div class="card card-body">
+    <form method="post" action="{{ url_for('heat_new') }}" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small">Furnace</label>
+        <select name="furnace_id" class="form-select" required>
+          {% for f in furnaces %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Grade</label>
+        <input name="grade" class="form-control" placeholder="EN8" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Planned Tonnage</label>
+        <input name="planned_tonnage" type="number" step="0.01" class="form-control" required>
+      </div>
+      <div class="col-md-2">
+        <button class="btn steel-btn w-100">Create</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0 align-middle">
+      <thead><tr><th>Heat No</th><th>Furnace</th><th>Grade</th><th>Region</th>
+        <th class="text-end">Planned</th><th class="text-end">Actual</th>
+        <th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for h in heats %}
+        <tr>
+          <td class="font-monospace small">{{ h.heat_no }}</td>
+          <td>{{ h.furnace }}</td><td>{{ h.grade }}</td><td>{{ h.region }}</td>
+          <td class="text-end">{{ h.planned_tonnage }}</td>
+          <td class="text-end">{{ h.actual_tonnage or '—' }}</td>
+          <td>{{ status_badge(h.status) }}</td>
+          <td>
+            {% if current_user.role in ['admin','operator','manager']
+                  and h.status in ['planned','in_progress'] %}
+            <form method="post" action="{{ url_for('heat_status', hid=h.id) }}" class="d-flex gap-1">
+              {% if h.status == 'planned' %}
+                <input type="hidden" name="status" value="in_progress">
+                <button class="btn btn-outline-info btn-sm">Start</button>
+              {% else %}
+                <input type="hidden" name="status" value="completed">
+                <input name="actual_tonnage" type="number" step="0.01"
+                       class="form-control form-control-sm" style="width:90px" placeholder="t" required>
+                <button class="btn btn-outline-success btn-sm">Complete</button>
+              {% endif %}
+            </form>
+            {% else %}<span class="text-muted small">—</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

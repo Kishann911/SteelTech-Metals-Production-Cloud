@@ -1,0 +1,16 @@
+:root {
+  --steel-dark: #2b3640;
+  --steel-mid:  #455563;
+  --steel-accent: #e07b39;   /* molten-metal orange */
+}
+body { background: #f4f6f8; }
+.steel-nav { background: linear-gradient(90deg, var(--steel-dark), var(--steel-mid)); }
+.steel-btn {
+  background: var(--steel-accent); border-color: var(--steel-accent); color: #fff;
+}
+.steel-btn:hover { background: #c9692c; border-color: #c9692c; color: #fff; }
+.kpi-card { border-left-width: 4px; border-left-style: solid; }
+.card { border-radius: .5rem; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.navbar-brand .badge { font-size: .6rem; vertical-align: middle; }
+footer { background: #fff; }
+.table > :not(caption) > * > * { padding: .45rem .6rem; }

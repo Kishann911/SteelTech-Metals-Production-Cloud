@@ -1,0 +1,12 @@
+{% macro status_badge(status) -%}
+  {%- set colors = {
+    'planned':'secondary', 'in_progress':'info', 'completed':'success',
+    'rejected':'danger', 'draft':'secondary', 'submitted':'warning',
+    'approved':'success', 'fulfilled':'primary', 'pass':'success',
+    'fail':'danger', 'pending':'warning', 'in_stock':'success',
+    'reserved':'info', 'shipped':'primary', 'online':'success',
+    'maintenance':'warning', 'offline':'danger'
+  } -%}
+  <span class="badge bg-{{ colors.get(status,'secondary') }} text-capitalize">
+    {{ status.replace('_',' ') }}</span>
+{%- endmacro %}

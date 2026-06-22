@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="mb-1">Executive Portal</h4>
+<p class="text-muted">Aggregated performance across all plant regions.</p>
+
+<div class="row g-3 mb-4">
+  {% set cards = [
+    ('Total Produced (t)', totals.tonnes, 'primary'),
+    ('Total Heats', totals.heats, 'secondary'),
+    ('Orders Pending', totals.pending, 'warning'),
+    ('Stock On Hand (t)', totals.stock, 'success'),
+  ] %}
+  {% for label, value, color in cards %}
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card border-{{ color }}">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase">{{ label }}</div>
+        <div class="display-6 fw-bold text-{{ color }}">{{ value }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <div class="card-header fw-semibold">KPI Rollup by Region</div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Region</th><th>Plant</th><th class="text-end">Tonnes Produced</th>
+        <th class="text-end">Heats</th><th class="text-end">Orders Pending</th>
+        <th class="text-end">Stock (t)</th></tr></thead>
+      <tbody>
+      {% for r in rollup %}
+        <tr>
+          <td><span class="badge bg-dark">{{ r.code }}</span></td>
+          <td>{{ r.name }}</td>
+          <td class="text-end">{{ r.tonnes_produced }}</td>
+          <td class="text-end">{{ r.total_heats }}</td>
+          <td class="text-end">{{ r.orders_pending }}</td>
+          <td class="text-end">{{ r.stock_tonnes }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

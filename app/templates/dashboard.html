@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block content %}
+<h4 class="mb-3">Operational Dashboard</h4>
+
+<div class="row g-3 mb-4">
+  {% set cards = [
+    ('Tonnes Today', kpis.tonnes_today, 'primary'),
+    ('Total Produced (t)', kpis.tonnes_total, 'secondary'),
+    ('Active Heats', kpis.heats_active, 'info'),
+    ('Orders Pending', kpis.orders_pending, 'warning'),
+    ('Stock (t)', kpis.stock_tonnes, 'success'),
+    ('QC Pass Rate', kpis.qc_pass_rate ~ '%', 'dark'),
+    ('Low-Stock Items', kpis.low_stock, 'danger'),
+  ] %}
+  {% for label, value, color in cards %}
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card border-{{ color }} h-100">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase">{{ label }}</div>
+        <div class="display-6 fw-bold text-{{ color }}">{{ value }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">Recent Production Heats</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead><tr><th>Heat No</th><th>Furnace</th><th>Grade</th>
+            <th>Region</th><th class="text-end">Tonnage</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for h in recent_heats %}
+            <tr>
+              <td class="font-monospace small">{{ h.heat_no }}</td>
+              <td>{{ h.furnace }}</td><td>{{ h.grade }}</td><td>{{ h.region }}</td>
+              <td class="text-end">{{ h.actual_tonnage or '—' }}</td>
+              <td>{{ status_badge(h.status) }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100 {% if low_stock %}border-danger{% endif %}">
+      <div class="card-header fw-semibold">Low-Stock Alerts</div>
+      <div class="card-body">
+        {% if low_stock %}
+          <ul class="list-group list-group-flush">
+          {% for m in low_stock %}
+            <li class="list-group-item d-flex justify-content-between">
+              <span>{{ m.name }}</span>
+              <span class="text-danger fw-bold">
+                {{ m.quantity }} / {{ m.reorder_level }} {{ m.unit }}
+              </span>
+            </li>
+          {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-success mb-0">✓ All materials above reorder level.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

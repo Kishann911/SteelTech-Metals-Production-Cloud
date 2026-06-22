@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="mb-3">Reporting &amp; Analytics</h4>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">Production by Region (completed heats)</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Region</th><th class="text-end">Heats</th>
+            <th class="text-end">Tonnes</th></tr></thead>
+          <tbody>
+          {% for p in prod %}
+            <tr><td>{{ p.region }}</td><td class="text-end">{{ p.heats }}</td>
+              <td class="text-end">{{ p.tonnes }}</td></tr>
+          {% else %}
+            <tr><td colspan="3" class="text-muted">No completed heats yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">Orders by Status</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Status</th><th class="text-end">Count</th>
+            <th class="text-end">Tonnes</th></tr></thead>
+          <tbody>
+          {% for o in order_summary %}
+            <tr><td class="text-capitalize">{{ o.status }}</td>
+              <td class="text-end">{{ o.n }}</td><td class="text-end">{{ o.tonnes }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-header fw-semibold">Export to S3</div>
+  <div class="card-body d-flex gap-2 flex-wrap">
+    <form method="post" action="{{ url_for('reports_export') }}">
+      <input type="hidden" name="kind" value="production">
+      <button class="btn btn-outline-primary">⬇ Export Production CSV → S3</button>
+    </form>
+    <form method="post" action="{{ url_for('reports_export') }}">
+      <input type="hidden" name="kind" value="orders">
+      <button class="btn btn-outline-primary">⬇ Export Orders CSV → S3</button>
+    </form>
+  </div>
+  <div class="card-footer text-muted small">
+    Uploads to the S3 bucket configured in <code>S3_BUCKET</code> (docs/05/07).
+    Falls back to local <code>REPORT_DIR</code> if S3 is not yet wired.
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-5 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h3 class="text-center mb-1">⚙ SteelTech</h3>
+        <p class="text-center text-muted small mb-4">Metals Production Cloud</p>
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input name="username" class="form-control" autofocus required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input name="password" type="password" class="form-control" required>
+          </div>
+          <button class="btn steel-btn w-100">Sign in</button>
+        </form>
+        <hr>
+        <p class="small text-muted mb-0">
+          Demo logins: <code>admin/admin123</code>,
+          <code>manager/manager123</code>, <code>operator/operator123</code>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

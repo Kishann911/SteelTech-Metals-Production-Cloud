@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="mb-3">System Monitoring</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6">
+    <div class="card text-center"><div class="card-body">
+      <div class="text-muted small text-uppercase">CPU</div>
+      <div id="cpu" class="display-6 fw-bold">{{ '%.0f'|format(m.cpu_percent) if m.available else '—' }}%</div>
+    </div></div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="card text-center"><div class="card-body">
+      <div class="text-muted small text-uppercase">Memory</div>
+      <div id="mem" class="display-6 fw-bold">{{ '%.0f'|format(m.mem_percent) if m.available else '—' }}%</div>
+      {% if m.available %}<div class="small text-muted">{{ m.mem_used_mb }}/{{ m.mem_total_mb }} MB</div>{% endif %}
+    </div></div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="card text-center"><div class="card-body">
+      <div class="text-muted small text-uppercase">Disk</div>
+      <div id="disk" class="display-6 fw-bold">{{ '%.0f'|format(m.disk_percent) if m.available else '—' }}%</div>
+      {% if m.available %}<div class="small text-muted">{{ m.disk_used_gb }}/{{ m.disk_total_gb }} GB</div>{% endif %}
+    </div></div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="card text-center"><div class="card-body">
+      <div class="text-muted small text-uppercase">Database</div>
+      <div class="display-6 fw-bold {{ 'text-success' if db_ok else 'text-danger' }}">
+        {{ '● UP' if db_ok else '● DOWN' }}</div>
+    </div></div>
+  </div>
+</div>
+
+{% if not m.available %}
+<div class="alert alert-info">Host metrics unavailable here ({{ m.error }}).
+  On the EC2 instance psutil reports live CPU/memory/disk. Infra-level metrics also
+  flow to <strong>CloudWatch</strong> (see docs/06).</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header fw-semibold d-flex justify-content-between">
+    <span>Recent Activity (Audit Trail)</span>
+    <span class="small text-muted">live host metrics refresh every 5s</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>When</th><th>User</th><th>Action</th><th>Entity</th></tr></thead>
+      <tbody>
+      {% for a in audit %}
+        <tr><td class="small">{{ a.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td>{{ a.username or '—' }}</td>
+          <td><code>{{ a.action }}</code></td>
+          <td class="small text-muted">{{ a.entity_type }} #{{ a.entity_id or '' }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function refresh() {
+  try {
+    const r = await fetch("{{ url_for('api_metrics') }}");
+    const m = await r.json();
+    if (m.available) {
+      document.getElementById('cpu').textContent  = Math.round(m.cpu_percent) + '%';
+      document.getElementById('mem').textContent  = Math.round(m.mem_percent) + '%';
+      document.getElementById('disk').textContent = Math.round(m.disk_percent) + '%';
+    }
+  } catch (e) { /* ignore transient errors */ }
+}
+setInterval(refresh, 5000);
+</script>
+{% endblock %}
